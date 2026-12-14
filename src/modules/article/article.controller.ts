@@ -7,33 +7,58 @@ import {
   Param,
   Delete,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
+  Req,
 } from '@nestjs/common';
 import { ArticleService } from './article.service.js';
 import { CreateArticleDto } from './dto/create-article.dto.js';
 import { UpdateArticleDto } from './dto/update-article.dto.js';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiInternalServerErrorResponse,
   ApiNotFoundResponse,
-  ApiTags,
 } from '@nestjs/swagger';
-import { RolesGuard } from '../common/guard/roles.guard.js';
-import { UserRole } from '../shared/enums/user.enum.js';
-import { Roles } from '../common/decorators/role.decorator.js';
-import { AuthGuards } from '../common/guard/auth.guard.js';
+import { RolesGuard } from '../../common/guard/roles.guard.js';
+import { UserRole } from '../../shared/enums/user.enum.js';
+import { Roles } from '../../common/decorators/role.decorator.js';
+import { AuthGuards } from '../../common/guard/auth.guard.js';
+import { CreateArticleFileDto } from './dto/create-file.dto.js';
+import { diskStorage } from 'multer';
+import { FileInterceptor } from '@nestjs/platform-express';
+import path from 'path';
 
-@ApiTags('Article')
 @Controller('article')
+@ApiBearerAuth('JWT-auth')
 @ApiInternalServerErrorResponse({ description: 'Internal server error' })
 export class ArticleController {
   constructor(private readonly articleService: ArticleService) {}
 
   @Post()
-  @ApiBearerAuth('JWT-auth')
   @UseGuards(AuthGuards, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
-  create(@Body() createArticleDto: CreateArticleDto) {
-    return this.articleService.create(createArticleDto);
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.USER)
+  @ApiBody({ type: CreateArticleFileDto })
+  @ApiConsumes('multipart/form-data')
+  @UseInterceptors(
+    FileInterceptor('backgroundImage', {
+      storage: diskStorage({
+        destination: path.join(process.cwd(), 'uploads'),
+        filename: (req, file, cb) => {
+          const uniqueSuffix = file.fieldname + Date.now();
+          const ext = path.extname(file.originalname);
+          cb(null, `${uniqueSuffix}${ext}`);
+        },
+      }),
+    }),
+  )
+  create(
+    @Body() createArticleDto: CreateArticleDto,
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: any,
+  ) {
+    return this.articleService.create(createArticleDto, file, req);
   }
 
   @Get()
@@ -48,7 +73,6 @@ export class ArticleController {
   }
 
   @Patch(':id')
-  @ApiBearerAuth('JWT-auth')
   @UseGuards(AuthGuards, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
   @ApiNotFoundResponse({ description: 'Article topilmadi' })
@@ -57,7 +81,6 @@ export class ArticleController {
   }
 
   @Delete(':id')
-  @ApiBearerAuth('JWT-auth')
   @UseGuards(AuthGuards, RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
   @ApiNotFoundResponse({ description: 'Article topilmadi' })

@@ -11,16 +11,24 @@ export class ArticleService {
     @InjectRepository(Article) private articleRepo: Repository<Article>,
   ) {}
 
-  async create(createArticleDto: CreateArticleDto) {
+  async create(
+    createArticleDto: CreateArticleDto,
+    file: Express.Multer.File,
+    req: any,
+  ): Promise<CreateArticleDto> {
     const article = this.articleRepo.create({ ...createArticleDto });
+
+    article.backgroundImage = 'http://localhost:4001/uploads/' + file.filename;
+    article.author = req['user'].id;
+
     return await this.articleRepo.save(article);
   }
 
-  async findAll() {
+  async findAll(): Promise<CreateArticleDto[]> {
     return await this.articleRepo.find();
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<CreateArticleDto | string> {
     const article = await this.articleRepo.findOne({ where: { id } });
 
     if (!article) throw new NotFoundException('Article topilmadi');

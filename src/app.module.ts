@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthModule } from './auth/auth.module.js';
-import { ArticleModule } from './article/article.module.js';
-import { Auth } from './auth/entities/auth.entity.js';
-import { Article } from './article/entities/article.entity.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { ArticleModule } from './modules/article/article.module.js';
+import { Auth } from './modules/auth/entities/auth.entity.js';
+import { Article } from './modules/article/entities/article.entity.js';
+import { TagModule } from './modules/tag/tag.module.js';
+import { Tag } from './modules/tag/entities/tag.entity.js';
 
 @Module({
   imports: [
@@ -18,12 +20,13 @@ import { Article } from './article/entities/article.entity.js';
         port: 5432,
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_NAME'),
-        entities: [Auth, Article],
+        entities: [Auth, Article, Tag],
         synchronize: true
       }),
     }),
     AuthModule,
     ArticleModule,
+    TagModule,
   ],
   controllers: [],
   providers: [],

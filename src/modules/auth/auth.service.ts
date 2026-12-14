@@ -13,7 +13,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Auth } from './entities/auth.entity.js';
 import { Repository } from 'typeorm';
 import bcrypt from 'bcrypt';
-import { EmailSender } from '../shared/utils/nodemailer.js';
+import { EmailSender } from '../../shared/utils/nodemailer.js';
 import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
