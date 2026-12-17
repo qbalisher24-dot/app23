@@ -6,7 +6,9 @@ import { ArticleModule } from './modules/article/article.module.js';
 import { Auth } from './modules/auth/entities/auth.entity.js';
 import { Article } from './modules/article/entities/article.entity.js';
 import { TagModule } from './modules/tag/tag.module.js';
+import { ArticleDetailsModule } from './modules/article-details/article-details.module.js';
 import { Tag } from './modules/tag/entities/tag.entity.js';
+import { ArticleDetails } from './modules/article-details/entities/article.entity.js';
 
 @Module({
   imports: [
@@ -20,13 +22,14 @@ import { Tag } from './modules/tag/entities/tag.entity.js';
         port: 5432,
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_NAME'),
-        entities: [Auth, Article, Tag],
+        entities: [Auth, Article, Tag, ArticleDetails],
         synchronize: true
       }),
     }),
     AuthModule,
     ArticleModule,
     TagModule,
+    ArticleDetailsModule,
   ],
   controllers: [],
   providers: [],

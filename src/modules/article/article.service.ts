@@ -25,7 +25,11 @@ export class ArticleService {
   }
 
   async findAll(): Promise<CreateArticleDto[]> {
-    return await this.articleRepo.find();
+    return await this.articleRepo.find({
+      relations: {
+        detailImages: true,
+      },
+    });
   }
 
   async findOne(id: number): Promise<CreateArticleDto | string> {
